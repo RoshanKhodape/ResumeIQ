@@ -1,0 +1,316 @@
+
+{% extends "base.html" %}
+
+{% block title %}ResumeIQ V4 - Analysis Report{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+    <div>
+        <span class="eyebrow">RESUMEIQ V4 · AI ANALYSIS COMPLETE</span>
+        <h1 class="fw-bold mt-2">Your Resume Report</h1>
+        <p class="text-secondary">{{ result.filename }}</p>
+    </div>
+
+    <div>
+        <a href="/report/{{ analysis_id }}" class="btn btn-primary">
+            Download PDF
+        </a>
+
+        <a href="/" class="btn btn-outline-light">
+            Analyze Another
+        </a>
+    </div>
+
+</div>
+
+
+<!-- SCORE CARDS -->
+
+<div class="row g-3 mb-4">
+
+    {% for label, value in [
+        ('Overall Match', result.overall_score),
+        ('Required Skill Match', result.skill_score),
+        ('Semantic Match', result.semantic_score),
+        ('Keyword Coverage', result.keyword_score)
+    ] %}
+
+    <div class="col-6 col-lg-3">
+
+        <div class="panel p-4">
+
+            <small class="text-secondary">{{ label }}</small>
+
+            <div class="score">
+                {{ value if value is not none else 'N/A' }}
+
+                {% if value is not none %}
+                <small>/100</small>
+                {% endif %}
+            </div>
+
+            {% if value is not none %}
+            <div class="progress mt-2">
+                <div class="progress-bar"
+                     style="width: {{ value }}%">
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- RESUME PROFILE -->
+
+<div class="panel p-4 mb-4">
+
+    <h4>Resume Profile</h4>
+
+    {% set profile = result.profile %}
+
+    <div class="row g-3 mt-2">
+
+        <div class="col-md-6">
+            <small class="text-secondary">Email Address</small>
+            <p>
+                {{ profile.email | join(', ') if profile.email else 'Not detected' }}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-secondary">Phone Number</small>
+            <p>
+                {{ profile.phone | join(', ') if profile.phone else 'Not detected' }}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-secondary">LinkedIn</small>
+            <p>
+                {% for link in profile.linkedin %}
+                    <a href="{{ link if link.startswith('http') else 'https://' + link }}"
+                       target="_blank">{{ link }}</a>
+                {% else %}
+                    Not detected
+                {% endfor %}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-secondary">GitHub</small>
+            <p>
+                {% for link in profile.github %}
+                    <a href="{{ link if link.startswith('http') else 'https://' + link }}"
+                       target="_blank">{{ link }}</a>
+                {% else %}
+                    Not detected
+                {% endfor %}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-secondary">Resume Word Count</small>
+            <h5>{{ profile.word_count }}</h5>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-secondary">Resume Characters</small>
+            <h5>{{ profile.character_count }}</h5>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SKILL ANALYSIS -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>Matched Required Skills</h4>
+
+            {% for skill in result.matched_skills %}
+                <span class="chip good">{{ skill }}</span>
+            {% else %}
+                <p class="text-secondary">No matching skills detected.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>Missing Required Skills</h4>
+
+            {% for skill in result.missing_skills %}
+                <span class="chip bad">{{ skill }}</span>
+            {% else %}
+                <p class="text-secondary">No missing required skills.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>Preferred Skills</h4>
+
+            {% for skill in result.optional_skills %}
+
+                {% if skill in result.resume_skills %}
+                    <span class="chip good">{{ skill }}</span>
+                {% else %}
+                    <span class="chip">{{ skill }} · Optional</span>
+                {% endif %}
+
+            {% else %}
+                <p class="text-secondary">No preferred skills detected.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>Resume Sections</h4>
+
+            <p class="text-secondary small">Detected Sections</p>
+
+            {% for section in result.found_sections %}
+                <span class="chip good">{{ section }}</span>
+            {% endfor %}
+
+            <hr>
+
+            <p class="text-secondary small">Sections to Review</p>
+
+            {% for section in result.missing_sections %}
+                <span class="chip bad">{{ section }}</span>
+            {% endfor %}
+
+            <p class="text-secondary small mt-3">
+                Work experience is not mandatory for freshers.
+                Projects can demonstrate practical skills.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUGGESTIONS AND KEYWORDS -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>AI Improvement Suggestions</h4>
+
+            <ul>
+                {% for suggestion in result.suggestions %}
+                    <li class="mb-2">{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-6">
+
+        <div class="panel p-4 h-100">
+
+            <h4>Important Job Keywords</h4>
+
+            {% for keyword in result.important_keywords %}
+                <span class="chip">{{ keyword }}</span>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JOB ROLE RECOMMENDATIONS -->
+
+<div class="panel p-4 mb-4">
+
+    <h4>Suggested Job Roles</h4>
+
+    {% for role in result.role_recommendations %}
+
+        <div class="mb-4">
+
+            <div class="d-flex justify-content-between">
+
+                <strong>
+                    {{ role.role }}
+
+                    {% if role.target_role %}
+                        · Target Role
+                    {% endif %}
+
+                </strong>
+
+                <strong>{{ role.score }}%</strong>
+
+            </div>
+
+            <div class="progress mt-2">
+
+                <div class="progress-bar"
+                     style="width: {{ role.score }}%">
+                </div>
+
+            </div>
+
+            <small class="text-secondary">
+                Matched Skills:
+                {{ role.matched | join(', ') }}
+            </small>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<div class="alert alert-info small">
+    Matching Method: {{ result.semantic_method }}.
+    Scores are estimates for decision support,
+    not an official ATS score or hiring prediction.
+</div>
+
+{% endblock %}

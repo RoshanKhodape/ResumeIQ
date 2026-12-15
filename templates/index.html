@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Analyze Resume | ResumeIQ{% endblock %}
+{% block content %}
+<div class="row align-items-center g-5">
+<div class="col-lg-6"><span class="eyebrow">AI + NLP + MACHINE LEARNING</span>
+<h1 class="display-4 fw-bold mt-3">Make your resume <span class="gradient">job-ready.</span></h1>
+<p class="lead text-secondary">Compare your resume with a job description, identify skill gaps and get practical improvement suggestions.</p>
+<div class="row g-3 mt-4"><div class="col-4"><div class="metric">ATS-style<br><small>score</small></div></div><div class="col-4"><div class="metric">NLP<br><small>matching</small></div></div><div class="col-4"><div class="metric">Skill<br><small>gap analysis</small></div></div></div>
+</div>
+<div class="col-lg-6"><div class="panel p-4 p-md-5">
+<h3 class="fw-bold mb-1">Analyze your resume</h3><p class="text-secondary mb-4">Upload PDF, DOCX or TXT (max 8 MB).</p>
+<form method="POST" enctype="multipart/form-data">
+<label class="form-label fw-semibold">Resume file</label><input class="form-control mb-4" type="file" name="resume" accept=".pdf,.docx,.txt" required>
+<label class="form-label fw-semibold">Target job description</label><textarea class="form-control mb-4" name="job_description" rows="8" minlength="30" placeholder="Paste the complete job description: responsibilities, required skills and qualifications..." required></textarea>
+<button class="btn btn-primary w-100 py-3 fw-semibold">Analyze Resume →</button>
+</form></div></div></div>
+<div class="alert alert-info mt-5 small">Privacy: uploaded files are stored locally in the uploads folder. Delete them after analysis if you do not want to retain them. Scanned PDFs need OCR and are not supported by the default parser.</div>
+{% endblock %}

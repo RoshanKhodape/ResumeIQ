@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Analysis History | ResumeIQ{% endblock %}
+{% block content %}<span class="eyebrow">YOUR LOCAL RECORDS</span><h1 class="fw-bold mt-2 mb-4">Analysis history</h1>
+<div class="panel p-3 p-md-4"><div class="table-responsive"><table class="table table-dark table-hover align-middle mb-0"><thead><tr><th>File</th><th>Score</th><th>Date</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.filename }}</td><td><span class="badge bg-primary">{{ item.overall_score }}/100</span></td><td>{{ item.created_at }}</td></tr>{% else %}<tr><td colspan="3" class="text-secondary text-center py-4">No analyses yet.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}
